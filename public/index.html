@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#9C27B0"/>
+<title>SHEconnects | Made for Her, Powered by Us</title>
+
+<!-- Icons + Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+      --primary: #9C27B0;
+      --primary-light: #E1BEE7;
+      --secondary: #7B1FA2;
+      --accent: #BA68C8;
+      --dark: #4A148C;
+      --light: #F3E5F5;
+      --text: #333333;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+      --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fefefe 0%, #f9f5ff 100%);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Splash */
+    #splash-screen {
+      position: fixed; inset: 0;
+      background: var(--gradient);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      color:#fff; text-align:center; z-index:9999;
+    }
+    .splash-logo { 
+      width:120px; height:120px; background:#fff; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2); animation: pulse 2s infinite, float 3s ease-in-out infinite;
+      overflow:hidden; padding:10px;
+    }
+    .splash-text { font-family:'Playfair Display', serif; font-size:36px; font-weight:600; margin-bottom:10px; animation: slideInUp .8s ease-out; }
+    .splash-tagline { font-size:16px; opacity:.9; animation: slideInUp .8s ease-out .2s both; }
+    .splash-loader { width:50px; height:5px; background:rgba(255,255,255,.3); border-radius:3px; margin-top:30px; position:relative; overflow:hidden; }
+    .splash-loader::after { content:''; position:absolute; inset:0 0 0 auto; width:20px; background:#fff; border-radius:3px; animation: loader 2s infinite; }
+
+    /* Login */
+    #login-page {
+      position: fixed; inset: 0; z-index:9998;
+      background: var(--gradient);
+      display:flex; align-items:center; justify-content:center; padding:20px; color:#fff;
+    }
+    .login-container {
+      background:#fff; border-radius:20px; padding:30px; width:90%; max-width:400px; color:var(--text);
+      box-shadow:0 15px 30px rgba(0,0,0,.2);
+    }
+    .login-logo { width:90px; height:90px; background:var(--primary-light); border-radius:50%; margin:0 auto 16px;
+      display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); color:var(--primary);
+    }
+    .login-title { font-family:'Playfair Display', serif; font-size:28px; margin-bottom:5px; color:var(--dark); text-align:center; }
+    .login-subtitle { font-size:14px; margin-bottom:20px; color:#666; text-align:center; }
+    .form-group { margin-bottom:16px; }
+    .form-label { display:block; margin-bottom:8px; font-weight:500; }
+    .form-input {
+      width:100%; padding:12px 14px; border:1px solid #e0e0e0; border-radius:10px; font-size:14px; transition:var(--transition);
+    }
+    .form-input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(156,39,176,.2); }
+    .btn {
+      display:inline-block; width:100%; padding:12px 20px; border:none; border-radius:10px; cursor:pointer; font-weight:600;
+      background:var(--gradient); color:#fff; transition:var(--transition); position:relative; overflow:hidden;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow:0 6px 20px rgba(156,39,176,.35); }
+    .auth-toggle { margin-top:12px; text-align:center; }
+    .auth-toggle button { background:none; border:none; color:var(--primary); cursor:pointer; text-decoration:underline; }
+    .demo-credentials { background:var(--light); padding:12px; border-radius:10px; margin-top:14px; font-size:12px; }
+    .error-message { color:#ff6b6b; font-size:13px; margin-top:8px; text-align:center; display:none; }
+
+    /* App container */
+    .app-container {
+      max-width:414px; margin:0 auto; background:#fff; min-height:100vh; box-shadow:0 0 30px rgba(0,0,0,.05);
+      position:relative; overflow:hidden; display:none;
+    }
+    .header {
+      background: var(--gradient); padding:18px; color:#fff; text-align:center; border-radius:0 0 20px 20px; position:relative; overflow:hidden;
+    }
+    .logout-btn {
+      position:absolute; top:14px; right:14px; background:rgba(255,255,255,.25); border:none; color:#fff; padding:8px 12px; border-radius:18px; cursor:pointer;
+    }
+    .logo-container { display:flex; align-items:center; justify-content:center; gap:12px; }
+    .logo { width:56px; height:56px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--primary); box-shadow:var(--shadow); }
+    .app-name { font-family:'Playfair Display', serif; font-size:26px; font-weight:600; }
+    .tagline { font-size:13px; opacity:.9; }
+
+    /* Main */
+    .main-content { padding:20px; min-height: calc(100vh - 170px); }
+    .section-title {
+      font-family:'Playfair Display', serif; font-size:22px; margin:10px 0 16px; color:var(--dark); position:relative; display:inline-block;
+    }
+    .section-title::after { content:''; position:absolute; bottom:-6px; left:0; width:40px; height:3px; background:var(--primary); border-radius:3px; }
+
+    /* Dashboard */
+    .dashboard { display:none; }
+    .welcome-card {
+      background: linear-gradient(135deg, var(--primary-light), var(--accent)); border-radius:16px; padding:18px; margin-bottom:18px; color:var(--dark);
+      box-shadow:var(--shadow); position:relative;
+    }
+    .stats-container { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+    .stat-card { background:#fff; border-radius:12px; padding:14px; text-align:center; box-shadow:var(--shadow); }
+    .stat-value { font-size:22px; font-weight:700; color:var(--primary); }
+    .stat-label { font-size:12px; color:#666; }
+    .progress-bar { height:8px; background:#f0f0f0; border-radius:6px; overflow:hidden; margin-top:8px; }
+    .progress-fill { height:100%; background:var(--gradient); width:0; transition: width .4s ease; }
+
+    /* Cards + modules */
+    .flashcards-container { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }
+    .flashcard { background:#fff; border-radius:14px; padding:18px; box-shadow:var(--shadow); text-align:center; cursor:pointer; height:140px; position:relative; overflow:hidden; }
+    .flashcard::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; background:var(--gradient); }
+    .flashcard-icon { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:#fff; }
+    .wellness .flashcard-icon{ background:var(--gradient); }
+    .safety .flashcard-icon  { background:linear-gradient(135deg,#FF6B6B,#FF8E8E); }
+    .growth .flashcard-icon  { background:linear-gradient(135deg, var(--accent), #AB47BC); }
+    .community .flashcard-icon{ background:linear-gradient(135deg, var(--secondary), #6A1B9A); }
+    .flashcard-title { font-weight:600; margin-bottom:4px; }
+    .flashcard-desc { font-size:12px; color:#666; }
+
+    /* Lists */
+    .feature-list { list-style:none; }
+    .feature-item {
+      background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); display:flex; align-items:center; gap:12px; cursor:pointer; position:relative; overflow:hidden;
+    }
+    .feature-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gradient); transform:scaleY(0); transition:transform .25s ease; }
+    .feature-item:hover::before { transform:scaleY(1); }
+    .feature-icon { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; }
+    .feature-title { font-weight:600; }
+    .feature-desc { font-size:12px; color:#666; }
+
+    .module-detail, .feature-detail { display:none; }
+    .back-button { background:none; border:none; padding:8px 12px; border-radius:18px; cursor:pointer; color:var(--dark); margin-bottom:8px; }
+    .back-button:hover { background:var(--light); }
+
+    .feature-header {
+      background: linear-gradient(135deg, var(--primary-light), var(--accent)); border-radius:16px; padding:18px; margin-bottom:16px; color:var(--dark); text-align:center;
+    }
+    .feature-header-icon {
+      width:68px; height:68px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; color:#fff; font-size:22px; box-shadow:var(--shadow);
+    }
+
+    /* Helpline/SOS blocks */
+    .helpline-card, .list-card {
+      background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); display:flex; align-items:center; gap:12px;
+    }
+    .helpline-icon { width:48px; height:48px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; }
+
+    /* Journal / simple cards */
+    .feature-content-card { background:#fff; border-radius:12px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
+    .meal-section { margin-bottom:12px; }
+    .meal-title { font-weight:600; color:var(--primary); margin-bottom:6px; }
+    .meal-items { display:flex; flex-wrap:wrap; gap:8px; }
+    .meal-item { background:var(--light); padding:6px 10px; border-radius:8px; font-size:13px; }
+
+    /* Nav + SOS */
+    .nav-container {
+      position:sticky; bottom:0; display:flex; justify-content:space-around; background:#fff; box-shadow:0 -2px 10px rgba(0,0,0,.06); padding:10px 0; z-index:5;
+    }
+    .nav-item { display:flex; flex-direction:column; align-items:center; font-size:12px; color:var(--dark); cursor:pointer; }
+    .nav-item .nav-icon { font-size:18px; margin-bottom:4px; }
+    .nav-item.active { color:var(--primary); }
+    .sos-button {
+      position:fixed; right:18px; bottom:84px; width:58px; height:58px; border:none; border-radius:50%;
+      background:linear-gradient(135deg,#FF6B6B,#FF8E8E); color:#fff; font-size:20px; box-shadow:0 8px 24px rgba(255,107,107,.45); cursor:pointer; z-index:10;
+      animation:pulse-sos 2s infinite;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed; right:18px; top:18px; background:#fff; padding:12px 16px; border-left:4px solid var(--primary);
+      border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.12); transform: translateX(140%); transition: transform .3s ease; z-index:10000;
+    }
+    .toast.show { transform: translateX(0); }
+
+    /* Water reminder */
+    .water-reminder {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .water-reminder h3 {
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+    .water-progress {
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .water-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2196F3, #21CBF3);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .water-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--dark);
+      margin-top: 8px;
+    }
+
+    /* Skin Analysis Results */
+    .skin-result-card {
+      background: linear-gradient(135deg, #f8f4ff, #e6d5f5);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      box-shadow: var(--shadow);
+    }
+    .skin-type {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .routine-section {
+      margin: 15px 0;
+    }
+    .routine-title {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+    .routine-steps {
+      padding-left: 18px;
+    }
+    .routine-steps li {
+      margin-bottom: 6px;
+    }
+
+    /* Fitness Plans */
+    .plan-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .plan-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: var(--light);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .plan-tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    .plan-content {
+      display: none;
+    }
+    .plan-content.active {
+      display: block;
+    }
+    .day-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .day-title {
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .day-duration {
+      font-size: 12px;
+      color: #666;
+    }
+    .day-description {
+      font-size: 13px;
+      color: #555;
+    }
+
+    /* Animations */
+    @keyframes pulse { 0%{transform:scale(.95);opacity:.9}50%{transform:scale(1);opacity:1}100%{transform:scale(.95);opacity:.9} }
+    @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+    @keyframes loader { 0%{left:0}50%{left:calc(100% - 20px)}100%{left:0} }
+    @keyframes slideInRight { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes slideInLeft  { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)} }
+    @keyframes pulse-sos { 0%,100%{transform:scale(1)}50%{transform:scale(1.1)} }
+
+    .fade-in { animation: fadeIn .4s ease; }
+    .slide-in-right { animation: slideInRight .35s ease-out; }
+    .slide-in-left  { animation: slideInLeft .35s ease-out; }
+
+    /* Responsive */
+    @media (max-width:480px){
+      .stats-container{ grid-template-columns:1fr; }
+      .flashcards-container{ grid-template-columns:1fr; }
+      .app-container{ max-width:100%; }
+    }
+</style>
+</head>
+<body>
+<noscript>Please enable JavaScript to use SHEconnects.</noscript>
+
+<!-- Splash -->
+<div id="splash-screen">
+    <div class="splash-logo">
+      <video autoplay muted loop style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+        <source src="assets/videos/splashscreenvideo.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <div class="splash-text">SHEconnects</div>
+    <div class="splash-tagline">Made for Her, Powered by Us</div>
+    <div class="splash-loader"></div>
+</div>
+
+<!-- Login -->
+<div id="login-page" style="display:none;">
+    <div class="login-container">
+      <div class="login-logo">
+        <img src="assets/images/logo.jpg" alt="SHEconnects Logo" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+      </div>
+      <h1 class="login-title">SHEconnects</h1>
+      <p class="login-subtitle">Made for Her, Powered by Us</p>
+
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" id="email" class="form-input" placeholder="Enter your email" value="demo@sheconnects.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-input" placeholder="Enter your password" value="demo123"/>
+        </div>
+        <button class="btn" id="login-btn">Login</button>
+        <div class="auth-toggle"><button id="toggle-auth">Don't have an account? Sign up</button></div>
+      </div>
+
+      <div id="signup-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email</label>
+          <input type="email" id="signup-email" class="form-input" placeholder="Enter your email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-password">Password</label>
+          <input type="password" id="signup-password" class="form-input" placeholder="Create a password"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-confirm">Confirm Password</label>
+          <input type="password" id="signup-confirm" class="form-input" placeholder="Confirm password"/>
+        </div>
+        <button class="btn" id="signup-btn">Create Account</button>
+        <div class="auth-toggle"><button id="toggle-login">Already have an account? Login</button></div>
+      </div>
+
+      <div class="error-message" id="error-message"></div>
+
+      <div class="demo-credentials">
+        <strong>Demo (auto-filled):</strong>
+        <div>Email: demo@sheconnects.com</div>
+        <div>Password: demo123</div>
+      </div>
+    </div>
+</div>
+
+<!-- App -->
+<div class="app-container">
+    <div class="header">
+      <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      <div class="logo-container">
+        <div class="logo">
+          <img src="assets/images/logo.jpg" alt="SHEconnects Logo" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+        </div>
+        <div>
+          <div class="app-name">SHEconnects</div>
+          <div class="tagline">Made for Her, Powered by Us</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <!-- Dashboard -->
+      <section class="dashboard" id="dashboard">
+        <h2 class="section-title">Your Dashboard</h2>
+
+        <div class="welcome-card">
+          <h3>Hello, <span id="user-name">User</span> 👋</h3>
+          <p>We're glad to have you back. Here's your update for today.</p>
+        </div>
+
+        <div class="stats-container">
+          <div class="stat-card">
+            <div class="stat-value" id="streak">7</div>
+            <div class="stat-label">Wellness Streak</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 70%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="mood">85%</div>
+            <div class="stat-label">Mood Balance</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 85%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="connections">3</div>
+            <div class="stat-label">New Connections</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="safety">12</div>
+            <div class="stat-label">Safety Tips</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 80%"></div></div>
+          </div>
+        </div>
+
+        <div class="feature-content-card">
+          <p class="affirmation-text">"I trust the strength that lives within my body and mind."</p>
+          <button class="btn refresh-affirmation" style="margin-top:10px;"><i class="fas fa-redo"></i> New Affirmation</button>
+        </div>
+
+        <h3 class="section-title">Quick Access</h3>
+        <div class="flashcards-container">
+          <div class="flashcard wellness" data-module="wellness">
+            <div class="flashcard-icon"><i class="fas fa-heartbeat"></i></div>
+            <div class="flashcard-title">Wellness</div>
+            <div class="flashcard-desc">Mind, Body & Skin</div>
+          </div>
+          <div class="flashcard safety" data-module="safety">
+            <div class="flashcard-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="flashcard-title">Safety</div>
+            <div class="flashcard-desc">Your Safety Network</div>
+          </div>
+          <div class="flashcard growth" data-module="growth">
+            <div class="flashcard-icon"><i class="fas fa-seedling"></i></div>
+            <div class="flashcard-title">Growth</div>
+            <div class="flashcard-desc">Learn & Empower</div>
+          </div>
+          <div class="flashcard community" data-module="community">
+            <div class="flashcard-icon"><i class="fas fa-users"></i></div>
+            <div class="flashcard-title">Community</div>
+            <div class="flashcard-desc">Connect & Share</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wellness Module -->
+      <section class="module-detail" id="wellness-module">
+        <button class="back-button" data-back="dashboard"><i class="fas fa-arrow-left"></i> Back</button>
+        <h2 class="section-title">Wellness</h2>
+
+        <ul class="feature-list">
+          <li class="feature-item" data-feature="skin-analysis">
+            <div class="feature-icon" style="background: var(--gradient);">
+              <img src="assets/images/skincare.jpg" alt="Skin Analysis" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Skin Analysis</div><div class="feature-desc">Quiz + routine suggestions</div></div>
+          </li>
+          <li class="feature-item" data-feature="nutrition-planner">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+              <img src="assets/images/skin.jpg" alt="Nutrition Planner" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Nutrition Planner</div><div class="feature-desc">Food ideas by goal</div></div>
+          </li>
+          <li class="feature-item" data-feature="fitness-space">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+              <img src="assets/images/fitness space.jpg" alt="Fitness Space" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Fitness Space</div><div class="feature-desc">Yoga + Workout plans</div></div>
+          </li>
+          <li class="feature-item" data-feature="mental-health">
+            <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+              <img src="assets/images/journal.jpg" alt="Mental Health Journal" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Mental Health Journal</div><div class="feature-desc">Mood + prompts</div></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Skin Analysis -->
+      <section class="feature-detail" id="skin-analysis-detail">
+        <button class="back-button" data-back="wellness-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background:var(--gradient);">
+            <img src="assets/images/skincare.jpg" alt="Skin Analysis" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Skin Analysis</h2>
+          <p>Discover your skin type and build a routine.</p>
+        </div>
+        <div class="feature-content-card">
+          <h3>Skin Type Quiz</h3>
+          <div class="feature-content-card">
+            <p>How does your skin feel a few hours after cleansing?</p>
+            <div class="meal-items">
+              <button class="meal-item quiz-option">Tight and dry</button>
+              <button class="meal-item quiz-option">Shiny all over</button>
+              <button class="meal-item quiz-option">Shiny T-zone</button>
+              <button class="meal-item quiz-option">Balanced</button>
+            </div>
+          </div>
+          <button class="btn" id="skin-quiz-submit">Get My Skin Analysis</button>
+        </div>
+        <div class="feature-content-card" id="skin-result" style="display:none;">
+          <h3>Your Routine</h3>
+          <div class="skin-result-card">
+            <div class="skin-type">Skin Type: <span id="skin-type-result">Combination</span></div>
+            <div class="routine-section">
+              <div class="routine-title">Morning Routine</div>
+              <ul class="routine-steps">
+                <li>Gentle foaming cleanser</li>
+                <li>Vitamin C serum (antioxidant protection)</li>
+                <li>Lightweight moisturizer</li>
+                <li>Broad spectrum SPF 30+</li>
+              </ul>
+            </div>
+            <div class="routine-section">
+              <div class="routine-title">Evening Routine</div>
+              <ul class="routine-steps">
+                <li>Double cleanse (oil + water-based)</li>
+                <li>Hydrating toner</li>
+                <li>Niacinamide serum (pore refinement)</li>
+                <li>Retinol (2-3 times per week)</li>
+                <li>Night moisturizer</li>
+              </ul>
+            </div>
+            <p style="margin-top:8px; font-size:12px; color:#666;">Tips change slightly by skin type; this is a safe starting point.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nutrition Planner -->
+      <section class="feature-detail" id="nutrition-planner-detail">
+        <button class="back-button" data-back="wellness-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+            <img src="assets/images/skin.jpg" alt="Nutrition Planner" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Daily Nutrition Planner</h2>
+          <p>Personalized ideas by wellness goals.</p>
+        </div>
+        
+        <div class="water-reminder">
+          <h3>💧 Water Reminder</h3>
+          <p>Stay hydrated! Drink water every 30 minutes.</p>
+          <div class="water-progress">
+            <div class="water-progress-fill" id="water-progress"></div>
+          </div>
+          <div class="water-stats">
+            <span id="water-consumed">0</span> glasses
+            <span id="water-goal">8</span> glasses goal
+          </div>
+          <button class="btn" id="add-water" style="margin-top:10px;">+ Add Glass</button>
+        </div>
+        
+        <div class="feature-content-card">
+          <h3>Select Your Goal</h3>
+          <div class="meal-items" id="goal-group">
+            <button class="meal-item goal-card">Skin Glow</button>
+            <button class="meal-item goal-card">Energy</button>
+            <button class="meal-item goal-card">Hormone Balance</button>
+            <button class="meal-item goal-card">Weight Mgmt</button>
+          </div>
+        </div>
+        <div class="feature-content-card">
+          <h3>Recommended Foods</h3>
+          <div class="meal-items" id="food-list">
+            <span class="meal-item">Avocado</span>
+            <span class="meal-item">Cucumber</span>
+            <span class="meal-item">Berries</span>
+            <span class="meal-item">Green Tea</span>
+          </div>
+        </div>
+        <div class="feature-content-card">
+          <h3>Daily Meal Plan</h3>
+          <div class="meal-section">
+            <div class="meal-title">Breakfast</div>
+            <div class="meal-items" id="meal-breakfast"><span class="meal-item">Oatmeal + berries</span><span class="meal-item">Green tea</span></div>
+          </div>
+          <div class="meal-section">
+            <div class="meal-title">Lunch</div>
+            <div class="meal-items" id="meal-lunch"><span class="meal-item">Quinoa salad</span><span class="meal-item">Grilled chicken</span></div>
+          </div>
+          <div class="meal-section">
+            <div class="meal-title">Dinner</div>
+            <div class="meal-items" id="meal-dinner"><span class="meal-item">Salmon</span><span class="meal-item">Sweet potato</span></div>
+          </div>
+          <button class="btn" id="generate-plan" style="margin-top:10px;">Generate My Plan</button>
+        </div>
+        <div class="feature-content-card" style="font-size:12px; color:#666;">
+          Info provided is for wellness guidance only, not medical advice.
+        </div>
+      </section>
+
+      <!-- Fitness Space -->
+      <section class="feature-detail" id="fitness-space-detail">
+        <button class="back-button" data-back="wellness-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/fitness space.jpg" alt="Fitness Space" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Fitness Space</h2>
+          <p>Yoga, workouts & tracking.</p>
+        </div>
+        
+        <div class="feature-content-card">
+          <div class="plan-tabs">
+            <div class="plan-tab active" data-plan="yoga">Yoga</div>
+            <div class="plan-tab" data-plan="workout">Workout</div>
+          </div>
+          
+          <!-- Yoga Plan -->
+          <div class="plan-content active" id="yoga-plan">
+            <h3>30-Day Yoga Journey</h3>
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 1: Foundation Flow</div>
+                <div class="day-duration">20 mins</div>
+              </div>
+              <div class="day-description">Hatha Yoga basics with Ujjayi breath awareness</div>
+              <ul class="routine-steps">
+                <li>Mountain Pose (Tadasana) - 2 min</li>
+                <li>Cat-Cow Stretch - 3 min</li>
+                <li>Downward Dog Flow - 5 min</li>
+                <li>Warrior I & II - 4 min</li>
+                <li>Child's Pose - 3 min</li>
+                <li>Corpse Pose (Savasana) - 3 min</li>
+              </ul>
+            </div>
+            
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 2: Sun Salutation</div>
+                <div class="day-duration">25 mins</div>
+              </div>
+              <div class="day-description">Dynamic flow with breath synchronization</div>
+              <ul class="routine-steps">
+                <li>Pranayama (Breathwork) - 5 min</li>
+                <li>Sun Salutation A (5 rounds) - 10 min</li>
+                <li>Sun Salutation B (3 rounds) - 8 min</li>
+                <li>Seated Forward Fold - 2 min</li>
+              </ul>
+            </div>
+            
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 3: Core Strength</div>
+                <div class="day-duration">30 mins</div>
+              </div>
+              <div class="day-description">Focus on core stability and balance</div>
+              <ul class="routine-steps">
+                <li>Plank Variations - 8 min</li>
+                <li>Boat Pose Flow - 6 min</li>
+                <li>Warrior III Series - 6 min</li>
+                <li>Bridge Pose - 4 min</li>
+                <li>Legs Up the Wall - 6 min</li>
+              </ul>
+            </div>
+            
+            <button class="btn view-full-plan" data-plan="yoga" style="margin-top:10px;">View Full 30-Day Plan</button>
+          </div>
+          
+          <!-- Workout Plan -->
+          <div class="plan-content" id="workout-plan">
+            <h3>30-Day Strength Training</h3>
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 1: Lower Body Focus</div>
+                <div class="day-duration">45 mins</div>
+              </div>
+              <div class="day-description">Build strength in legs and glutes</div>
+              <ul class="routine-steps">
+                <li>Warm-up: Dynamic Stretching - 10 min</li>
+                <li>Goblet Squats - 3 sets x 12 reps</li>
+                <li>Romanian Deadlifts - 3 sets x 10 reps</li>
+                <li>Bulgarian Split Squats - 3 sets x 8 each</li>
+                <li>Glute Bridges - 3 sets x 15 reps</li>
+                <li>Calf Raises - 3 sets x 20 reps</li>
+                <li>Cool-down: Static Stretching - 10 min</li>
+              </ul>
+            </div>
+            
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 2: Upper Body Focus</div>
+                <div class="day-duration">40 mins</div>
+              </div>
+              <div class="day-description">Strengthen arms, shoulders, and back</div>
+              <ul class="routine-steps">
+                <li>Warm-up: Arm Circles & Band Pull-aparts - 8 min</li>
+                <li>Push-ups (modified if needed) - 3 sets x 10-15 reps</li>
+                <li>Dumbbell Rows - 3 sets x 12 each</li>
+                <li>Overhead Press - 3 sets x 10 reps</li>
+                <li>Bicep Curls - 3 sets x 12 reps</li>
+                <li>Tricep Dips - 3 sets x 10 reps</li>
+                <li>Cool-down: Upper Body Stretching - 8 min</li>
+              </ul>
+            </div>
+            
+            <div class="day-card">
+              <div class="day-header">
+                <div class="day-title">Day 3: Core & Cardio</div>
+                <div class="day-duration">35 mins</div>
+              </div>
+              <div class="day-description">Engage core and boost heart rate</div>
+              <ul class="routine-steps">
+                <li>Warm-up: Jumping Jacks - 5 min</li>
+                <li>Plank to Toe Touch - 3 sets x 10 each</li>
+                <li>Mountain Climbers - 3 sets x 30 sec</li>
+                <li>Russian Twists - 3 sets x 20 reps</li>
+                <li>Bicycle Crunches - 3 sets x 20 each</li>
+                <li>Burpees - 3 sets x 8 reps</li>
+                <li>Cool-down: Full Body Stretch - 5 min</li>
+              </ul>
+            </div>
+            
+            <button class="btn view-full-plan" data-plan="workout" style="margin-top:10px;">View Full 30-Day Plan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full 30-Day Yoga Plan -->
+      <section class="feature-detail" id="full-yoga-plan">
+        <button class="back-button" data-back="fitness-space-detail"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/fitness space.jpg" alt="Fitness Space" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">30-Day Yoga Journey</h2>
+          <p>Complete plan for mind-body connection</p>
+        </div>
+        
+        <div class="feature-content-card">
+          <div id="full-yoga-content">
+            <!-- Content will be populated by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Full 30-Day Workout Plan -->
+      <section class="feature-detail" id="full-workout-plan">
+        <button class="back-button" data-back="fitness-space-detail"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/fitness space.jpg" alt="Fitness Space" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">30-Day Strength Training</h2>
+          <p>Complete plan for building strength and endurance</p>
+        </div>
+        
+        <div class="feature-content-card">
+          <div id="full-workout-content">
+            <!-- Content will be populated by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Mental Health -->
+      <section class="feature-detail" id="mental-health-detail">
+        <button class="back-button" data-back="wellness-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+            <img src="assets/images/journal.jpg" alt="Mental Health Journal" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Mental Health Journal</h2>
+          <p>Write, reflect, heal — one thought at a time.</p>
+        </div>
+        <div class="feature-content-card">
+          <h3>Today's Entry</h3>
+          <p><strong>Date:</strong> <span id="current-date"></span></p>
+          <textarea id="journal-text" class="form-input" style="min-height:140px;" placeholder="How are you feeling today?"></textarea>
+          <button class="btn" id="save-journal" style="margin-top:10px;">Save Entry</button>
+        </div>
+        <div class="feature-content-card">
+          <h3>Mood Tracker</h3>
+          <div class="meal-items" id="moods">
+            <button class="meal-item mood-option">😊 Happy</button>
+            <button class="meal-item mood-option">😢 Sad</button>
+            <button class="meal-item mood-option">😔 Stressed</button>
+            <button class="meal-item mood-option">😴 Tired</button>
+            <button class="meal-item mood-option">😍 Loved</button>
+            <button class="meal-item mood-option">😌 Calm</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Safety Module -->
+      <section class="module-detail" id="safety-module">
+        <button class="back-button" data-back="dashboard"><i class="fas fa-arrow-left"></i> Back</button>
+        <h2 class="section-title">Safety</h2>
+        <ul class="feature-list">
+          <li class="feature-item" data-feature="sos-emergency">
+            <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);"><i class="fas fa-bell"></i></div>
+            <div><div class="feature-title">SOS Emergency</div><div class="feature-desc">Trigger alert + location</div></div>
+          </li>
+          <li class="feature-item" data-feature="location-sharing">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+              <img src="assets/images/live location.jpg" alt="Live Location Sharing" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Live Location Sharing</div><div class="feature-desc">Start/Stop sharing</div></div>
+          </li>
+          <li class="feature-item" data-feature="helpline-directory">
+            <div class="feature-icon" style="background: var(--gradient);">
+              <img src="assets/images/helpline.jpg" alt="Helpline Directory" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Helpline Directory</div><div class="feature-desc">Verified contacts (India)</div></div>
+          </li>
+          <li class="feature-item" data-feature="legal-rights">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+              <img src="assets/images/legal rights.jpg" alt="Legal Rights Education" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Legal Rights Education</div><div class="feature-desc">Know your protections</div></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SOS Emergency -->
+      <section class="feature-detail" id="sos-emergency-detail">
+        <button class="back-button" data-back="safety-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);"><i class="fas fa-bell"></i></div>
+          <h2 class="section-title">SOS Emergency</h2>
+          <p>Notify trusted contacts with your location.</p>
+        </div>
+        <div class="feature-content-card">
+          <h3>Trusted Contacts</h3>
+          <div class="list-card">
+            <input class="form-input" id="contact-input" placeholder="Add phone number or email"/>
+            <button class="btn" id="add-contact" style="max-width:140px;">Add</button>
+          </div>
+          <div id="contact-list"></div>
+        </div>
+        <div class="feature-content-card">
+          <h3>Test SOS</h3>
+          <button class="btn" id="test-sos">Send Test Alert</button>
+          <p style="font-size:12px; color:#666; margin-top:8px;">Uses Web Share / mailto: if available. For real alerts, you'll need backend SMS/email later.</p>
+        </div>
+      </section>
+
+      <!-- Live Location -->
+      <section class="feature-detail" id="location-sharing-detail">
+        <button class="back-button" data-back="safety-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+            <img src="assets/images/live location.jpg" alt="Live Location Sharing" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Live Location</h2>
+          <p>Share your live location temporarily.</p>
+        </div>
+        <div class="feature-content-card">
+          <div class="list-card" style="justify-content:space-between;">
+            <button class="btn" id="start-location" style="max-width:48%;">Start</button>
+            <button class="btn" id="stop-location" style="background:#bbb; max-width:48%;">Stop</button>
+          </div>
+          <div class="list-card" id="location-output">Location: —</div>
+          <button class="btn" id="share-location">Share Current Location</button>
+        </div>
+      </section>
+
+      <!-- Helplines (India) -->
+      <section class="feature-detail" id="helpline-directory-detail">
+        <button class="back-button" data-back="safety-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: var(--gradient);">
+            <img src="assets/images/helpline.jpg" alt="Helpline Directory" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Helpline Directory (India)</h2>
+          <p>Tap to call — available nationwide.</p>
+        </div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-phone"></i></div><div><div class="helpline-name">Emergency Services</div><div class="helpline-number"><a href="tel:112">112</a></div><div class="helpline-desc">All-in-one emergency number</div></div></div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-female"></i></div><div><div class="helpline-name">Women Helpline</div><div class="helpline-number"><a href="tel:181">181</a></div><div class="helpline-desc">Women help and support</div></div></div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-child"></i></div><div><div class="helpline-name">Childline</div><div class="helpline-number"><a href="tel:1098">1098</a></div><div class="helpline-desc">For children in distress</div></div></div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-user-shield"></i></div><div><div class="helpline-name">Police</div><div class="helpline-number"><a href="tel:100">100</a></div><div class="helpline-desc">Emergency police line</div></div></div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-gavel"></i></div><div><div class="helpline-name">Legal Aid</div><div class="helpline-number"><a href="tel:15100">15100</a></div><div class="helpline-desc">Free legal assistance</div></div></div>
+        <div class="helpline-card"><div class="helpline-icon"><i class="fas fa-balance-scale"></i></div><div><div class="helpline-name">Hire Advocates</div><div class="helpline-number"><a href="tel:1800111222">1800-111-222</a></div><div class="helpline-desc">Connect with women lawyers</div></div></div>
+      </section>
+
+      <!-- Legal Rights (India) -->
+      <section class="feature-detail" id="legal-rights-detail">
+        <button class="back-button" data-back="safety-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/legal rights.jpg" alt="Legal Rights Education" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Legal Rights (India)</h2>
+          <p>Key protections every woman should know.</p>
+        </div>
+        <div class="feature-content-card">
+          <ul style="padding-left:16px;">
+            <li><strong>POCSO Act</strong>: Protection for minors from sexual offenses.</li>
+            <li><strong>POSH Act (2013)</strong>: Protection from sexual harassment at workplace; Internal Committees required.</li>
+            <li><strong>IPC Sections 354, 354A-D, 509</strong>: Outraging modesty, sexual harassment, stalking, etc.</li>
+            <li><strong>Domestic Violence Act (2005)</strong>: Protection orders, residence orders, maintenance.</li>
+            <li><strong>Dowry Prohibition Act (1961)</strong>: Dowry is illegal; strict penalties.</li>
+            <li><strong>Maternity Benefit Act</strong>: Up to 26 weeks paid leave (eligibility applies).</li>
+            <li><strong>Equal Remuneration</strong>: Equal pay for equal work (relevant labor laws).</li>
+          </ul>
+          <p style="font-size:12px; color:#666; margin-top:8px;">Note: This is general information, not legal advice. Consult legal aid for your case.</p>
+        </div>
+      </section>
+
+      <!-- Growth Module -->
+      <section class="module-detail" id="growth-module">
+        <button class="back-button" data-back="dashboard"><i class="fas fa-arrow-left"></i> Back</button>
+        <h2 class="section-title">Growth & Empowerment</h2>
+        <ul class="feature-list">
+          <li class="feature-item" data-feature="job-board">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+              <img src="assets/images/job board.jpg" alt="Job Board" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Job Board</div><div class="feature-desc">Curated opportunities</div></div>
+          </li>
+          <li class="feature-item" data-feature="mentorship">
+            <div class="feature-icon" style="background: var(--gradient);">
+              <img src="assets/images/mentorship.jpg" alt="Mentorship" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Mentorship</div><div class="feature-desc">Find / become a mentor</div></div>
+          </li>
+          <li class="feature-item" data-feature="discussion-forums">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);"><i class="fas fa-comments"></i></div>
+            <div><div class="feature-title">Forums</div><div class="feature-desc">Ask, share, support</div></div>
+          </li>
+          <li class="feature-item" data-feature="skill-development">
+            <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+              <img src="assets/images/skill development.jpg" alt="Skill Development" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Skill Development</div><div class="feature-desc">Free platforms list</div></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Job Board -->
+      <section class="feature-detail" id="job-board-detail">
+        <button class="back-button" data-back="growth-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/job board.jpg" alt="Job Board" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Job Board</h2>
+          <p>Inclusive roles from trusted companies.</p>
+        </div>
+        <div class="feature-content-card">
+          <div class="list-card"><div><strong>Frontend Developer</strong><div style="font-size:12px;color:#666;">Remote • React • 2+ yrs</div></div><button class="btn apply-btn" data-job="Frontend Developer" style="max-width:120px;">Apply</button></div>
+          <div class="list-card"><div><strong>Data Analyst</strong><div style="font-size:12px;color:#666;">Bengaluru • SQL • 1+ yrs</div></div><button class="btn apply-btn" data-job="Data Analyst" style="max-width:120px;">Apply</button></div>
+          <div class="list-card"><div><strong>Marketing Associate</strong><div style="font-size:12px;color:#666;">Delhi • Content • Fresher</div></div><button class="btn apply-btn" data-job="Marketing Associate" style="max-width:120px;">Apply</button></div>
+          <p style="font-size:12px;color:#666;margin-top:8px;">Tip: Integrate Firestore later to list real jobs and applications.</p>
+        </div>
+      </section>
+
+      <!-- Job Application Form -->
+      <section class="feature-detail" id="job-application-form">
+        <button class="back-button" data-back="job-board-detail"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/job board.jpg" alt="Job Board" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Job Application</h2>
+          <p>Apply for: <span id="job-title"></span></p>
+        </div>
+        <div class="feature-content-card">
+          <div class="form-group">
+            <label class="form-label" for="applicant-name">Full Name</label>
+            <input type="text" id="applicant-name" class="form-input" placeholder="Enter your full name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="applicant-email">Email</label>
+            <input type="email" id="applicant-email" class="form-input" placeholder="Enter your email"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="applicant-phone">Phone</label>
+            <input type="tel" id="applicant-phone" class="form-input" placeholder="Enter your phone number"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="applicant-resume">Resume/CV</label>
+            <input type="file" id="applicant-resume" class="form-input" accept=".pdf,.doc,.docx"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="applicant-cover">Cover Letter</label>
+            <textarea id="applicant-cover" class="form-input" style="min-height:120px;" placeholder="Tell us why you're interested in this position"></textarea>
+          </div>
+          <button class="btn" id="submit-application">Submit Application</button>
+        </div>
+      </section>
+
+      <!-- Mentorship -->
+      <section class="feature-detail" id="mentorship-detail">
+        <button class="back-button" data-back="growth-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: var(--gradient);">
+            <img src="assets/images/mentorship.jpg" alt="Mentorship" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Mentorship</h2>
+          <p>Match with mentors based on goals.</p>
+        </div>
+        <div class="feature-content-card">
+          <h3>Your Preferences</h3>
+          <input class="form-input" id="pref-skill" placeholder="Skill you want to grow (e.g., Data, Product)"/>
+          <input class="form-input" id="pref-exp" placeholder="Experience level (e.g., Beginner)"/>
+          <button class="btn" id="find-mentors" style="margin-top:10px;">Find Mentors</button>
+        </div>
+        <div class="feature-content-card" id="mentor-results" style="display:none;">
+          <h3>Suggested Mentors</h3>
+          <div class="list-card"><div><strong>Ananya</strong><div style="font-size:12px;color:#666;">Product • 6 yrs • Bengaluru</div></div><button class="btn" style="max-width:140px;">Request</button></div>
+          <div class="list-card"><div><strong>Rhea</strong><div style="font-size:12px;color:#666;">Data • 8 yrs • Remote</div></div><button class="btn" style="max-width:140px;">Request</button></div>
+        </div>
+      </section>
+
+      <!-- Forums -->
+      <section class="feature-detail" id="discussion-forums-detail">
+        <button class="back-button" data-back="growth-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);"><i class="fas fa-comments"></i></div>
+          <h2 class="section-title">Discussion Forums</h2>
+          <p>Ask questions, share wins, support others.</p>
+        </div>
+        <div class="feature-content-card">
+          <input id="post-input" class="form-input" placeholder="Share something positive or ask a question..."/>
+          <button class="btn" id="post-submit" style="margin-top:10px;">Post</button>
+        </div>
+        <div class="feature-content-card">
+          <h3>Latest Posts</h3>
+          <div id="post-list"></div>
+        </div>
+      </section>
+
+      <!-- Skill Development -->
+      <section class="feature-detail" id="skill-development-detail">
+        <button class="back-button" data-back="growth-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+            <img src="assets/images/skill development.jpg" alt="Skill Development" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Skill Development</h2>
+          <p>Free platforms tailored for women in India</p>
+        </div>
+        <div class="feature-content-card">
+          <div class="list-card"><div><strong>SWAYAM</strong><div style="font-size:12px;color:#666;">Government MOOCs</div></div><a class="btn" href="https://swayam.gov.in" target="_blank" style="max-width:120px;">Visit</a></div>
+          <div class="list-card"><div><strong>Skill India Digital</strong><div style="font-size:12px;color:#666;">IT, Marketing, AI</div></div><a class="btn" href="https://www.skillindiadigital.gov.in" target="_blank" style="max-width:120px;">Visit</a></div>
+          <div class="list-card"><div><strong>WEP (NITI Aayog)</strong><div style="font-size:12px;color:#666;">Women entrepreneurship</div></div><a class="btn" href="https://wep.gov.in" target="_blank" style="max-width:120px;">Visit</a></div>
+        </div>
+      </section>
+      
+      <!-- Community Module -->
+      <section class="module-detail" id="community-module">
+        <button class="back-button" data-back="dashboard"><i class="fas fa-arrow-left"></i> Back</button>
+        <h2 class="section-title">Community</h2>
+        <ul class="feature-list">
+          <li class="feature-item" data-feature="articles-resources">
+            <div class="feature-icon" style="background: var(--gradient);">
+              <img src="assets/images/articles and resources.jpg" alt="Articles & Resources" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Articles & Resources</div><div class="feature-desc">Learn from experts</div></div>
+          </li>
+          <li class="feature-item" data-feature="real-stories">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+              <img src="assets/images/realstories.jpg" alt="Real Stories" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Real Stories</div><div class="feature-desc">Inspiration from women</div></div>
+          </li>
+          <li class="feature-item" data-feature="support-threads">
+            <div class="feature-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+              <img src="assets/images/support threads .jpg" alt="Support Threads" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">Support Threads</div><div class="feature-desc">Safe spaces</div></div>
+          </li>
+          <li class="feature-item" data-feature="ai-chat">
+            <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+              <img src="assets/images/ai chat.jpg" alt="AI Chat" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            </div>
+            <div><div class="feature-title">AI Chat (UI)</div><div class="feature-desc">Supportive chat UI</div></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Articles -->
+      <section class="feature-detail" id="articles-resources-detail">
+        <button class="back-button" data-back="community-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: var(--gradient);">
+            <img src="assets/images/articles and resources.jpg" alt="Articles & Resources" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Articles & Resources</h2>
+        </div>
+        <div class="feature-content-card">
+          <div class="list-card"><div><strong>Negotiating Your Salary</strong><div style="font-size:12px;color:#666;">Actionable steps to ask for more</div></div><a class="btn" href="https://hbr.org/2022/03/how-to-negotiate-your-salary" target="_blank" style="max-width:120px;">Read</a></div>
+          <div class="list-card"><div><strong>Self-Care Routines</strong><div style="font-size:12px;color:#666;">Practical daily rituals</div></div><a class="btn" href="https://www.mind.org.uk/information-support/tips-for-everyday-living/self-care/" target="_blank" style="max-width:120px;">Read</a></div>
+          <div class="list-card"><div><strong>Financial Independence for Women</strong><div style="font-size:12px;color:#666;">Budgeting, investing, and planning</div></div><a class="btn" href="https://www.forbes.com/sites/margueritacheng/2021/03/08/financial-independence-for-women/?sh=6c8a8c2e3c1a" target="_blank" style="max-width:120px;">Read</a></div>
+          <div class="list-card"><div><strong>Breaking the Glass Ceiling</strong><div style="font-size:12px;color:#666;">Strategies for career advancement</div></div><a class="btn" href="https://www.businessnewsdaily.com/6046-breaking-glass-ceiling.html" target="_blank" style="max-width:120px;">Read</a></div>
+          <div class="list-card"><div><strong>Mental Health at Work</strong><div style="font-size:12px;color:#666;">Managing stress and burnout</div></div><a class="btn" href="https://www.who.int/news-room/fact-sheets/detail/mental-health-at-work" target="_blank" style="max-width:120px;">Read</a></div>
+          <div class="list-card"><div><strong>Building Your Personal Brand</strong><div style="font-size:12px;color:#666;">Stand out in your industry</div></div><a class="btn" href="https://www.linkedin.com/business/talent/blog/talent-acquisition/personal-branding" target="_blank" style="max-width:120px;">Read</a></div>
+        </div>
+      </section>
+
+      <!-- Real Stories -->
+      <section class="feature-detail" id="real-stories-detail">
+        <button class="back-button" data-back="community-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/realstories.jpg" alt="Real Stories" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Real Stories</h2>
+        </div>
+        <div class="feature-content-card">
+          <div class="list-card"><div><strong>Asha's Career Switch</strong><div style="font-size:12px;color:#666;">From finance to product</div></div><button class="btn read-story" data-story="asha" style="max-width:120px;">Read</button></div>
+          <div class="list-card"><div><strong>Meera's Returnship</strong><div style="font-size:12px;color:#666;">Back to work after a break</div></div><button class="btn read-story" data-story="meera" style="max-width:120px;">Read</button></div>
+          <div class="list-card"><div><strong>Priya's Entrepreneurial Journey</strong><div style="font-size:12px;color:#666;">From idea to successful business</div></div><button class="btn read-story" data-story="priya" style="max-width:120px;">Read</button></div>
+          <div class="list-card"><div><strong>Ritu's Fight Against Discrimination</strong><div style="font-size:12px;color:#666;">Standing up for workplace rights</div></div><button class="btn read-story" data-story="ritu" style="max-width:120px;">Read</button></div>
+          <div class="list-card"><div><strong>Anjali's Balancing Act</strong><div style="font-size:12px;color:#666;">Motherhood and career growth</div></div><button class="btn read-story" data-story="anjali" style="max-width:120px;">Read</button></div>
+        </div>
+      </section>
+
+      <!-- Story Detail -->
+      <section class="feature-detail" id="story-detail">
+        <button class="back-button" data-back="real-stories-detail"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--secondary), #6A1B9A);">
+            <img src="assets/images/realstories.jpg" alt="Real Stories" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title" id="story-title">Real Story</h2>
+        </div>
+        <div class="feature-content-card">
+          <div id="story-content">
+            <!-- Story content will be populated by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Support Threads -->
+      <section class="feature-detail" id="support-threads-detail">
+        <button class="back-button" data-back="community-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, var(--accent), #AB47BC);">
+            <img src="assets/images/support threads .jpg" alt="Support Threads" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">Support Threads</h2>
+          <p>Anonymous sharing enabled (local only).</p>
+        </div>
+        <div class="feature-content-card">
+          <input class="form-input" id="support-input" placeholder="Share something (anon)..."/>
+          <button class="btn" id="support-submit" style="margin-top:10px;">Post</button>
+        </div>
+        <div class="feature-content-card">
+          <h3>Recent Shares</h3>
+          <div id="support-list"></div>
+        </div>
+      </section>
+
+      <!-- AI Chat (UI only) -->
+      <section class="feature-detail" id="ai-chat-detail">
+        <button class="back-button" data-back="community-module"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="feature-header">
+          <div class="feature-header-icon" style="background: linear-gradient(135deg, #FF6B6B, #FF8E8E);">
+            <img src="assets/images/ai chat.jpg" alt="AI Chat" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+          </div>
+          <h2 class="section-title">AI Chat (UI)</h2>
+          <p>Friendly chat UI. Hook your backend later.</p>
+        </div>
+        <div class="feature-content-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div id="chat-window" style="height:220px; overflow:auto; padding:8px; background:#faf7ff; border-radius:8px; border:1px solid #eee;"></div>
+          <div style="display:flex; gap:8px;">
+            <input id="chat-input" class="form-input" placeholder="Type a message..."/>
+            <button class="btn" id="chat-send" style="max-width:120px;">Send</button>
+          </div>
+          <p style="font-size:12px;color:#666;">Note: This demo doesn't call any AI API yet.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- SOS Floating -->
+    <button class="sos-button" id="sos-btn" title="SOS"><i class="fas fa-bell"></i></button>
+
+    <!-- Bottom Nav -->
+    <div class="nav-container">
+      <div class="nav-item active" data-target="dashboard"><div class="nav-icon"><i class="fas fa-home"></i></div><div>Home</div></div>
+      <div class="nav-item" data-target="wellness-module"><div class="nav-icon"><i class="fas fa-heartbeat"></i></div><div>Wellness</div></div>
+      <div class="nav-item" data-target="safety-module"><div class="nav-icon"><i class="fas fa-shield-alt"></i></div><div>Safety</div></div>
+      <div class="nav-item" data-target="growth-module"><div class="nav-icon"><i class="fas fa-seedling"></i></div><div>Growth</div></div>
+      <div class="nav-item" data-target="community-module"><div class="nav-icon"><i class="fas fa-users"></i></div><div>Community</div></div>
+    </div>
+</div>
+
+<script>
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('SHEconnects app initializing...');
+        
+        // Show splash screen first
+        document.getElementById('splash-screen').style.display = 'flex';
+        document.getElementById('login-page').style.display = 'none';
+        document.querySelector('.app-container').style.display = 'none';
+        
+        // After 2 seconds, show login page
+        setTimeout(function() {
+            document.getElementById('splash-screen').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }, 2000);
+        
+        // Initialize all functionality
+        initializeApp();
+    });
+
+    function initializeApp() {
+        console.log('Initializing app functionality...');
+        
+        // Initialize navigation
+        initNavigation();
+        
+        // Initialize authentication
+        initAuth();
+        
+        // Initialize all feature functionality
+        initFeatures();
+        
+        // Generate full plans
+        generateFullYogaPlan();
+        generateFullWorkoutPlan();
+        
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-IN', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        
+        console.log('App initialization complete');
+    }
+
+    function initNavigation() {
+        console.log('Initializing navigation...');
+        
+        // Show section function
+        window.showSection = function(sectionId, direction = 'right') {
+            console.log('Showing section:', sectionId);
+            
+            // Hide all sections
+            document.querySelectorAll('.dashboard, .module-detail, .feature-detail').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show the requested section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                
+                // Add animation class
+                targetSection.classList.add('fade-in');
+                setTimeout(() => {
+                    targetSection.classList.remove('fade-in');
+                }, 400);
+                
+                // Update URL hash
+                window.location.hash = sectionId;
+                
+                // Update active nav item
+                updateActiveNav(sectionId);
+            } else {
+                console.error('Section not found:', sectionId);
+            }
+        };
+        
+        // Update active nav item
+        function updateActiveNav(sectionId) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find the nav item that matches this section
+            const navItem = document.querySelector(`.nav-item[data-target="${sectionId}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+        }
+        
+        // Bottom nav click handlers
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const target = this.getAttribute('data-target');
+                showSection(target);
+            });
+        });
+        
+        // Back button handlers
+        document.querySelectorAll('.back-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const target = this.getAttribute('data-back');
+                if (target) {
+                    showSection(target, 'left');
+                } else {
+                    window.history.back();
+                }
+            });
+        });
+        
+        // Quick access cards
+        document.querySelectorAll('.flashcard').forEach(card => {
+            card.addEventListener('click', function() {
+                const module = this.getAttribute('data-module');
+                showSection(module + '-module');
+            });
+        });
+        
+        // Feature item navigation
+        document.querySelectorAll('.feature-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const feature = this.getAttribute('data-feature');
+                showSection(feature + '-detail');
+            });
+        });
+        
+        // Handle hash changes
+        window.addEventListener('hashchange', function() {
+            const sectionId = window.location.hash.replace('#', '') || 'dashboard';
+            showSection(sectionId);
+        });
+        
+        // Initial section
+        const initialSection = window.location.hash.replace('#', '') || 'dashboard';
+        showSection(initialSection);
+    }
+
+    function initAuth() {
+        console.log('Initializing authentication...');
+        
+        // Toggle between login and signup forms
+        document.getElementById('toggle-auth').addEventListener('click', function() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'block';
+        });
+        
+        document.getElementById('toggle-login').addEventListener('click', function() {
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+        });
+        
+        // Login functionality
+        document.getElementById('login-btn').addEventListener('click', function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                // Simulate successful login
+                document.getElementById('login-page').style.display = 'none';
+                document.querySelector('.app-container').style.display = 'block';
+                document.getElementById('user-name').textContent = email.split('@')[0];
+                showSection('dashboard');
+            } else {
+                showError('Please enter both email and password');
+            }
+        });
+        
+        // Signup functionality
+        document.getElementById('signup-btn').addEventListener('click', function() {
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            
+            if (!email || !password || !confirm) {
+                showError('Please fill in all fields');
+                return;
+            }
+            
+            if (password !== confirm) {
+                showError('Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('Password should be at least 6 characters');
+                return;
+            }
+            
+            // Simulate successful signup
+            document.getElementById('login-page').style.display = 'none';
+            document.querySelector('.app-container').style.display = 'block';
+            document.getElementById('user-name').textContent = email.split('@')[0];
+            showSection('dashboard');
+        });
+        
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            document.querySelector('.app-container').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            
+            // Reset forms
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('email').value = 'demo@sheconnects.com';
+            document.getElementById('password').value = 'demo123';
+            document.getElementById('signup-email').value = '';
+            document.getElementById('signup-password').value = '';
+            document.getElementById('signup-confirm').value = '';
+        });
+        
+        function showError(message) {
+            const errorEl = document.getElementById('error-message');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+    }
+
+    function initFeatures() {
+        console.log('Initializing features...');
+        
+        // Toast notifications
+        window.toast = function(message, duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, duration);
+        };
+        
+        // Affirmations
+        const affirmations = [
+            "I trust the strength that lives within my body and mind.",
+            "Every day, I choose to honor and love myself fully.",
+            "I am worthy of respect just as I am today.",
+            "My uniqueness is my greatest gift to the world.",
+            "I release doubt and embrace my true potential."
+        ];
+        
+        document.querySelectorAll('.refresh-affirmation').forEach(button => {
+            button.addEventListener('click', function() {
+                const affirmationText = document.querySelector('.affirmation-text');
+                const randomAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+                affirmationText.textContent = `"${randomAffirmation}"`;
+                toast('New affirmation loaded!');
+            });
+        });
+        
+        // Skin Analysis Quiz
+        document.querySelectorAll('.quiz-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+        });
+        
+        document.getElementById('skin-quiz-submit').addEventListener('click', function() {
+            const selectedOption = document.querySelector('.quiz-option.selected');
+            if (!selectedOption) {
+                toast('Please select an option first');
+                return;
+            }
+            
+            document.getElementById('skin-result').style.display = 'block';
+            toast('Skin analysis completed!');
+        });
+        
+        // Nutrition Planner
+        let waterGlasses = 0;
+        const waterGoal = 8;
+        
+        function updateWaterProgress() {
+            const progress = (waterGlasses / waterGoal) * 100;
+            document.getElementById('water-progress').style.width = `${progress}%`;
+            document.getElementById('water-consumed').textContent = waterGlasses;
+            
+            if (waterGlasses >= waterGoal) {
+                toast('Great job! You reached your water goal! 💧');
+            }
+        }
+        
+        document.getElementById('add-water').addEventListener('click', function() {
+            if (waterGlasses < waterGoal) {
+                waterGlasses++;
+                updateWaterProgress();
+                toast(`Added glass ${waterGlasses} of water!`);
+            } else {
+                toast('You already reached your daily goal!');
+            }
+        });
+        
+        // Goals selection
+        document.querySelectorAll('.goal-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.goal-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                toast(`Goal set: ${this.textContent}`);
+            });
+        });
+        
+        document.getElementById('generate-plan').addEventListener('click', function() {
+            toast('New meal plan generated!');
+        });
+        
+        // Fitness plan tabs
+        document.querySelectorAll('.plan-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const planType = this.getAttribute('data-plan');
+                
+                // Update active tab
+                document.querySelectorAll('.plan-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show corresponding content
+                document.querySelectorAll('.plan-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${planType}-plan`).classList.add('active');
+            });
+        });
+        
+        // View full plan buttons
+        document.querySelectorAll('.view-full-plan').forEach(button => {
+            button.addEventListener('click', function() {
+                const planType = this.getAttribute('data-plan');
+                showSection(`full-${planType}-plan`);
+            });
+        });
+        
+        // Job application
+        document.querySelectorAll('.apply-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const jobTitle = this.getAttribute('data-job');
+                document.getElementById('job-title').textContent = jobTitle;
+                showSection('job-application-form');
+            });
+        });
+        
+        document.getElementById('submit-application').addEventListener('click', function() {
+            const name = document.getElementById('applicant-name').value;
+            const email = document.getElementById('applicant-email').value;
+            
+            if (!name || !email) {
+                toast('Please fill in required fields');
+                return;
+            }
+            
+            toast('Application submitted successfully!');
+            showSection('job-board-detail');
+        });
+        
+        // Real stories with full content
+        const stories = {
+            'asha': {
+                title: "Asha's Career Switch: From Finance to Product Management",
+                content: `
+                    <h3>From Numbers to Innovation</h3>
+                    <p>After 8 years in the finance industry, Asha felt unfulfilled. She was great at her job but craved creativity and impact. "I loved analyzing data, but I wanted to build something, not just report on it," she shares.</p>
+                    
+                    <h4>The Transition Journey</h4>
+                    <ul>
+                        <li><strong>Skill Development:</strong> Asha took online courses in product management, UX design, and agile methodologies while working full-time.</li>
+                        <li><strong>Networking:</strong> She attended tech meetups and connected with product managers on LinkedIn, asking for informational interviews.</li>
+                        <li><strong>Volunteer Work:</strong> Asha offered to manage a product for a local nonprofit to gain hands-on experience.</li>
+                        <li><strong>The Breakthrough:</strong> After 18 months of preparation, she landed a junior product manager role at a fintech startup.</li>
+                    </ul>
+                    
+                    <h4>Words of Wisdom</h4>
+                    <p>"Don't let your current role define your potential. Every skill is transferable if you frame it right. My financial analysis background actually became my biggest strength in product management."</p>
+                    
+                    <p><strong>Today:</strong> Asha leads a team of 5 product managers and has launched 3 successful fintech products.</p>
+                `
+            },
+            'meera': {
+                title: "Meera's Returnship: Reclaiming Her Career After 5 Years",
+                content: `
+                    <h3>The Career Break</h3>
+                    <p>Meera took a 5-year break from her software engineering career to care for her children and aging parents. "I thought my career was over," she admits. "The tech industry moves so fast, and I felt left behind."</p>
+                    
+                    <h4>The Return Journey</h4>
+                    <ul>
+                        <li><strong>Returnship Program:</strong> Meera discovered a returnship program specifically designed for women returning to tech.</li>
+                        <li><strong>Re-skilling:</strong> She spent 3 months brushing up on new technologies through online bootcamps.</li>
+                        <li><strong>Confidence Building:</strong> The program included mentorship and confidence-building workshops.</li>
+                        <li><strong>Gradual Transition:</strong> Meera started with a 3-month paid internship that converted to a full-time role.</li>
+                    </ul>
+                    
+                    <h4>Biggest Challenges & Solutions</h4>
+                    <p>"Imposter syndrome was real. I had to remind myself that my problem-solving skills were still sharp, even if the tools had changed."</p>
+                    
+                    <p><strong>Today:</strong> Meera is a senior backend engineer and mentors other women returning to tech careers.</p>
+                `
+            },
+            'priya': {
+                title: "Priya's Entrepreneurial Journey: From Kitchen to International Business",
+                content: `
+                    <h3>The Spark of an Idea</h3>
+                    <p>Priya started making natural skincare products in her kitchen after developing sensitivities to commercial products. Friends and family loved them, and a business was born.</p>
+                    
+                    <h4>Building the Business</h4>
+                    <ul>
+                        <li><strong>Starting Small:</strong> Priya sold her first products at local farmers' markets.</li>
+                        <li><strong>Certification:</strong> She got her products certified organic and cruelty-free.</li>
+                        <li><strong>Online Presence:</strong> Built an e-commerce website and grew her social media following.</li>
+                        <li><strong>Scaling Up:</strong> After 2 years, she moved from her kitchen to a small manufacturing unit.</li>
+                    </ul>
+                    
+                    <h4>Overcoming Obstacles</h4>
+                    <p>"As a woman entrepreneur, I faced skepticism from investors and suppliers. I had to prove myself at every step. But that made my success even sweeter."</p>
+                    
+                    <h4>Impact</h4>
+                    <p>Priya's company now employs 15 women from rural areas and ships products to 5 countries. She's also started a program to train other women in natural product formulation.</p>
+                    
+                    <p><strong>Today:</strong> Priya's brand is recognized as a leader in sustainable, natural skincare.</p>
+                `
+            },
+            'ritu': {
+                title: "Ritu's Fight Against Workplace Discrimination",
+                content: `
+                    <h3>The Unfair Promotion</h3>
+                    <p>Ritu was consistently passed over for promotions despite excellent performance reviews. A less experienced male colleague got the promotion she was promised.</p>
+                    
+                    <h4>Taking a Stand</h4>
+                    <ul>
+                        <li><strong>Documentation:</strong> Ritu meticulously documented her achievements, feedback, and the promotion promises.</li>
+                        <li><strong>Legal Awareness:</strong> She educated herself about the POSH Act and other workplace protection laws.</li>
+                        <li><strong>Internal Committee:</strong> Ritu filed a formal complaint with her company's Internal Committee.</li>
+                        <li><strong>Support System:</strong> She connected with other women in the company who had faced similar issues.</li>
+                    </ul>
+                    
+                    <h4>The Outcome</h4>
+                    <p>After a 3-month investigation, the company not only promoted Ritu but also revised their promotion policies to be more transparent and equitable.</p>
+                    
+                    <h4>Creating Lasting Change</h4>
+                    <p>Ritu didn't stop with her own case. She worked with HR to implement:</p>
+                    <ul>
+                        <li>Blind resume screening for hiring</li>
+                        <li>Transparent promotion criteria</li>
+                        <li>Regular diversity and inclusion training</li>
+                        <li>A mentorship program for women employees</li>
+                    </ul>
+                    
+                    <p><strong>Today:</strong> Ritu is a diversity and inclusion consultant, helping companies create fair workplaces.</p>
+                `
+            },
+            'anjali': {
+                title: "Anjali's Balancing Act: Motherhood and Career Growth",
+                content: `
+                    <h3>The Dual Challenge</h3>
+                    <p>Anjali returned to her tech job after maternity leave to find herself sidelined from important projects. "They assumed I wouldn't be able to handle the travel or long hours," she explains.</p>
+                    
+                    <h4>Redefining Balance</h4>
+                    <ul>
+                        <li><strong>Flexible Work Arrangement:</strong> Anjali negotiated a hybrid work model that allowed her to work from home 3 days a week.</li>
+                        <li><strong>Boundaries:</strong> She established clear work-life boundaries while maintaining high productivity.</li>
+                        <li><strong>Support System:</strong> Built a reliable childcare support system with family and professional help.</li>
+                        <li><strong>Advocacy:</strong> Became vocal about the need for family-friendly policies at her company.</li>
+                    </ul>
+                    
+                    <h4>Breaking Stereotypes</h4>
+                    <p>"I made sure my work spoke for itself. I took on challenging projects and delivered exceptional results. Soon, my performance silenced any doubts about my commitment."</p>
+                    
+                    <h4>Creating a Supportive Environment</h4>
+                    <p>Anjali started a parents' support group at her company that led to:</p>
+                    <ul>
+                        <li>Extended parental leave policies</li>
+                        <li>On-site childcare facilities</li>
+                        <li>Flexible working hours for all employees</li>
+                        <li>Mental health support for working parents</li>
+                    </ul>
+                    
+                    <p><strong>Today:</strong> Anjali has been promoted twice since becoming a mother and leads a team of 20 engineers.</p>
+                `
+            }
+        };
+        
+        document.querySelectorAll('.read-story').forEach(button => {
+            button.addEventListener('click', function() {
+                const storyId = this.getAttribute('data-story');
+                const story = stories[storyId];
+                
+                if (story) {
+                    document.getElementById('story-title').textContent = story.title;
+                    document.getElementById('story-content').innerHTML = story.content;
+                    showSection('story-detail');
+                }
+            });
+        });
+        
+        // Forums and support threads
+        function renderPosts(key, containerId) {
+            const posts = JSON.parse(localStorage.getItem(key) || '[]');
+            const container = document.getElementById(containerId);
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<div style="color:#666; text-align:center; padding:20px;">No posts yet</div>';
+            } else {
+                container.innerHTML = posts.map(post => 
+                    `<div class="list-card"><div>${post}</div></div>`
+                ).join('');
+            }
+        }
+        
+        document.getElementById('post-submit').addEventListener('click', function() {
+            const postInput = document.getElementById('post-input');
+            const postText = postInput.value.trim();
+            
+            if (postText) {
+                const posts = JSON.parse(localStorage.getItem('forum-posts') || '[]');
+                posts.push(postText);
+                localStorage.setItem('forum-posts', JSON.stringify(posts));
+                
+                postInput.value = '';
+                renderPosts('forum-posts', 'post-list');
+                toast('Post published!');
+            }
+        });
+        
+        document.getElementById('support-submit').addEventListener('click', function() {
+            const supportInput = document.getElementById('support-input');
+            const supportText = supportInput.value.trim();
+            
+            if (supportText) {
+                const posts = JSON.parse(localStorage.getItem('support-posts') || '[]');
+                posts.push(supportText);
+                localStorage.setItem('support-posts', JSON.stringify(posts));
+                
+                supportInput.value = '';
+                renderPosts('support-posts', 'support-list');
+                toast('Thank you for sharing 💜');
+            }
+        });
+        
+        // Initialize posts
+        renderPosts('forum-posts', 'post-list');
+        renderPosts('support-posts', 'support-list');
+        
+        // SOS functionality
+        document.getElementById('sos-btn').addEventListener('click', function() {
+            if (confirm('Activate SOS and share your location with trusted contacts?')) {
+                toast('SOS Alert Activated! (This is a demo)');
+            }
+        });
+        
+        // Initialize water progress
+        updateWaterProgress();
+    }
+
+    function generateFullYogaPlan() {
+        const container = document.getElementById('full-yoga-content');
+        let content = '';
+        
+        for (let day = 1; day <= 30; day++) {
+            content += `
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-title">Day ${day}: Yoga Practice</div>
+                        <div class="day-duration">${20 + (day % 5)} mins</div>
+                    </div>
+                    <div class="day-description">Daily yoga practice for flexibility and mindfulness</div>
+                    <ul class="routine-steps">
+                        <li>Warm-up stretches - 5 min</li>
+                        <li>Sun Salutations - ${5 + (day % 3)} min</li>
+                        <li>Standing poses - 5 min</li>
+                        <li>Seated poses - 5 min</li>
+                        <li>Cool down and meditation - 5 min</li>
+                    </ul>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = content;
+    }
+
+    function generateFullWorkoutPlan() {
+        const container = document.getElementById('full-workout-content');
+        let content = '';
+        
+        const workoutTypes = ['Strength Training', 'Cardio Focus', 'Full Body', 'Upper Body', 'Lower Body', 'Core Focus'];
+        
+        for (let day = 1; day <= 30; day++) {
+            const workoutType = workoutTypes[day % workoutTypes.length];
+            content += `
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-title">Day ${day}: ${workoutType}</div>
+                        <div class="day-duration">${30 + (day % 4) * 5} mins</div>
+                    </div>
+                    <div class="day-description">${workoutType} workout for strength and endurance</div>
+                    <ul class="routine-steps">
+                        <li>Warm-up: Dynamic stretches - 5 min</li>
+                        <li>Main exercises - ${15 + (day % 3) * 5} min</li>
+                        <li>Accessory work - 5 min</li>
+                        <li>Cool down: Static stretching - 5 min</li>
+                    </ul>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = content;
+    }
+</script>
+</body>
+</html>
